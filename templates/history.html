@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}History — BreastCancerAI{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>Prediction history</h1>
+      <p>All analyses you've run, most recent first.</p>
+    </div>
+    <a href="{{ url_for('new_analysis') }}" class="btn">+ New analysis</a>
+  </div>
+
+  <div class="card">
+    {% if predictions %}
+    <table class="data-table">
+      <thead>
+        <tr><th>Analysis ID</th><th>Patient ID</th><th>Patient</th><th>Prediction</th><th>Confidence</th><th>Date</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for p in predictions %}
+        <tr>
+          <td class="mono">{{ p.report_id or p.id }}</td>
+          <td class="mono">{{ p.patient.patient_id }}</td>
+          <td>{{ p.patient.name }}</td>
+          <td><span class="badge {{ 'badge-benign' if p.predicted_class == 'Benign' else 'badge-malignant' }}">{{ p.predicted_class }}</span></td>
+          <td>{{ "%.2f"|format(p.confidence) }}%</td>
+          <td>{{ p.analysis_date.strftime("%Y-%m-%d %H:%M") }}</td>
+          <td style="white-space:nowrap;">
+            <a href="{{ url_for('view_analysis', prediction_id=p.id) }}" class="btn btn-secondary" style="padding:0.35rem 0.7rem; font-size:0.8rem;">View</a>
+            {% if p.report_path %}
+            <a href="{{ url_for('download_report', prediction_id=p.id) }}" class="btn btn-secondary" style="padding:0.35rem 0.7rem; font-size:0.8rem;">Report</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <h3>No analyses yet</h3>
+      <p>Your prediction history will appear here once you run an analysis.</p>
+      <a href="{{ url_for('new_analysis') }}" class="btn">Start new analysis</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

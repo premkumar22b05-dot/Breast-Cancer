@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}BreastCancerAI — AI-Assisted Histopathology Analysis{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Explainable AI · Decision Support</div>
+    <h1>Histopathology analysis, with the reasoning shown alongside the result.</h1>
+    <p class="lead">BreastCancerAI classifies breast histopathology images as benign or malignant, surfaces confidence and per-class probabilities, and shows Grad-CAM activation maps so the model's attention is visible — not hidden inside a black box.</p>
+    <div class="hero-actions">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('new_analysis') }}" class="btn">Start new analysis</a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Go to dashboard</a>
+      {% else %}
+        <a href="{{ url_for('register') }}" class="btn">Create an account</a>
+        <a href="{{ url_for('about') }}" class="btn btn-secondary">How it works</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-num">Model</div>
+      <h3>EfficientNet-B3 + CBAM + ASPP + ViT</h3>
+      <p>A hybrid pipeline combining convolutional feature extraction, channel/spatial attention, multi-scale context, and a transformer classification head.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">Explainability</div>
+      <h3>Grad-CAM activation maps</h3>
+      <p>Every prediction is paired with a heatmap overlay showing which tissue regions influenced the model's output most strongly.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">Reporting</div>
+      <h3>Structured diagnostic-style reports</h3>
+      <p>Patient details, prediction, probabilities, and explainability are compiled into a downloadable PDF for each case.</p>
+    </div>
+  </div>
+
+  <div class="disclaimer-box" style="margin-top: 2rem;">
+    This tool is a research and decision-support prototype. It does not provide a medical diagnosis. All results should be reviewed by a qualified healthcare professional.
+  </div>
+</div>
+{% endblock %}

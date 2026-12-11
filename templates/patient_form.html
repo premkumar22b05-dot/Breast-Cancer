@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}New Analysis — Patient Details{% endblock %}
+{% block content %}
+<div class="container-narrow">
+  <div class="page-header" style="display:block;">
+    <div class="auth-eyebrow">Step 1 of 2</div>
+    <h1>Patient details</h1>
+    <p>Enter case information before uploading a histopathology image. Only fields you provide will be stored — nothing is inferred or auto-filled.</p>
+  </div>
+  <div class="card">
+    <form method="POST">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="patient_id">Patient / Case ID</label>
+          <input type="text" id="patient_id" name="patient_id" required autofocus placeholder="e.g. PT-1042">
+        </div>
+        <div class="form-group">
+          <label for="name">Patient name</label>
+          <input type="text" id="name" name="name" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="dob">Date of birth</label>
+          <input type="date" id="dob-input" name="dob">
+        </div>
+        <div class="form-group">
+          <label for="age">Age <span class="form-hint-inline">(auto-fills from DOB, editable)</span></label>
+          <input type="number" id="age-input" name="age" min="0" max="130">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="gender">Gender</label>
+          <select id="gender" name="gender">
+            <option value="">Select…</option>
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+            <option value="Other">Other</option>
+            <option value="Prefer not to say">Prefer not to say</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="blood_group">Blood group</label>
+          <select id="blood_group" name="blood_group">
+            <option value="">Select…</option>
+            <option>A+</option><option>A-</option>
+            <option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option>
+            <option>O+</option><option>O-</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="contact_number">Contact number</label>
+          <input type="tel" id="contact_number" name="contact_number" placeholder="e.g. +91 98765 43210">
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="address">Address</label>
+        <textarea id="address" name="address" rows="2"></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="height_cm">Height (cm)</label>
+          <input type="number" step="0.1" id="height-input" name="height_cm" min="0" max="300">
+        </div>
+        <div class="form-group">
+          <label for="weight_kg">Weight (kg)</label>
+          <input type="number" step="0.1" id="weight-input" name="weight_kg" min="0" max="400">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="bmi_display">BMI <span class="form-hint-inline">(auto-calculated)</span></label>
+        <input type="text" id="bmi-display" readonly placeholder="—">
+      </div>
+
+      <div class="form-group">
+        <label for="family_history">Family medical history (optional)</label>
+        <textarea id="family_history" name="family_history" rows="3" placeholder="e.g. mother diagnosed with breast cancer at 52"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="current_symptoms">Current symptoms (optional)</label>
+        <textarea id="current_symptoms" name="current_symptoms" rows="3"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="vaccination_history">Vaccination history (optional)</label>
+        <textarea id="vaccination_history" name="vaccination_history" rows="2" placeholder="e.g. HPV vaccine 2019, COVID-19 booster 2023"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="clinical_notes">Clinical notes (optional)</label>
+        <textarea id="clinical_notes" name="clinical_notes" placeholder="Any relevant clinical context provided by the referring clinician."></textarea>
+        <div class="form-hint">Only information entered here will appear in the report. Values such as vitals or lab results are never invented by the system.</div>
+      </div>
+
+      <button type="submit" class="btn btn-block">Continue to image upload</button>
+    </form>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/patient_form.js') }}"></script>
+{% endblock %}

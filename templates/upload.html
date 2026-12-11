@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Upload Image — BreastCancerAI{% endblock %}
+{% block content %}
+<div class="container-narrow">
+  <div class="page-header" style="display:block;">
+    <div class="auth-eyebrow">Step 2 of 2</div>
+    <h1>Upload histopathology image</h1>
+    {% if patient %}
+    <p>For patient <strong>{{ patient.name }}</strong> ({{ patient.patient_id }})</p>
+    {% else %}
+    <p>Please <a href="{{ url_for('new_analysis') }}">enter patient details</a> first.</p>
+    {% endif %}
+  </div>
+
+  {% if patient %}
+  <div class="card">
+    <form method="POST" action="{{ url_for('predict_route') }}" enctype="multipart/form-data">
+      <input type="hidden" name="patient_db_id" value="{{ patient.id }}">
+      <div class="form-group">
+        <label for="image">Histopathology image</label>
+        <input type="file" id="image" name="image" accept=".png,.jpg,.jpeg,.tif,.tiff,.bmp" required>
+        <div class="form-hint">Accepted formats: PNG, JPG, JPEG, TIFF, BMP. Maximum size: 16 MB.</div>
+      </div>
+      <button type="submit" class="btn btn-block">Run AI analysis</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

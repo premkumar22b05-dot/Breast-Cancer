@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — BreastCancerAI{% endblock %}
+
+{% block content %}
+{# ---- Keep only the FIRST entered record (same DOB + gender + blood group) ---- #}
+{% set ns = namespace(seen=[], unique=[]) %}
+{% for p in patients|sort(attribute='id') %}
+  {% set key = (p.dob|string) ~ '|' ~ (p.gender|string|lower) ~ '|' ~ (p.blood_group|string) %}
+  {% if key not in ns.seen %}
+    {% set ns.seen = ns.seen + [key] %}
+    {% set ns.unique = ns.unique + [p] %}
+  {% endif %}
+{% endfor %}
+
+<style>
+  .info-list { margin: 0; padding: 0; }
+  .info-row { display: grid; grid-template-columns: 200px 12px 1fr; align-items: baseline; padding: 4px 0; }
+  .info-row .label { font-weight: 600; }
+  .info-row .sep { text-align: center; }
+  .info-row .val { word-break: break-word; }
+  .patient-row { padding: 12px 0; border-bottom: 1px solid #e5e7eb; }
+  @media (max-width: 480px) {
+    .info-row { grid-template-columns: 130px 10px 1fr; }
+  }
+</style>
+
+<div class="page-header">
+  <div>
+    <h1>Profile</h1>
+    <p>Your account and all patient records you have entered.</p>
+  </div>
+  <a href="/analysis/new" class="btn">+ New Analysis</a>
+</div>
+
+<div class="card">
+  <h2>Account</h2>
+  <div class="info-list">
+    <div class="info-row"><span class="label">Name</span><span class="sep">:</span><span class="val">{{ user.name }}</span></div>
+    <div class="info-row"><span class="label">Email</span><span class="sep">:</span><span class="val">{{ user.email }}</span></div>
+    <div class="info-row"><span class="label">Member since</span><span class="sep">:</span><span class="val">{{ user.created_at.strftime("%Y-%m-%d") }}</span></div>
+    <div class="info-row"><span class="label">Total patients</span><span class="sep">:</span><span class="val">{{ ns.unique|length }}</span></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Patient records</h2>
+  {% if ns.unique %}
+    {% for p in ns.unique %}
+    <div class="patient-row">
+      <h3>
+        {{ p.name }} · {{ p.patient_id }}
+        {% if p.age %}· {{ p.age }} yrs{% endif %}
+        {% if p.gender %}· {{ p.gender }}{% endif %}
+      </h3>
+
+      <div class="info-list">
+        <div class="info-row"><span class="label">Patient / Case ID</span><span class="sep">:</span><span class="val">{{ p.patient_id }}</span></div>
+        <div class="info-row"><span class="label">Patient name</span><span class="sep">:</span><span class="val">{{ p.name }}</span></div>
+        <div class="info-row"><span class="label">Date of birth</span><span class="sep">:</span><span class="val">{{ p.dob or "—" }}</span></div>
+        <div class="info-row"><span class="label">Age</span><span class="sep">:</span><span class="val">{{ p.age if p.age else "—" }}</span></div>
+        <div class="info-row"><span class="label">Gender</span><span class="sep">:</span><span class="val">{{ p.gender or "—" }}</span></div>
+        <div class="info-row"><span class="label">Blood group</span><span class="sep">:</span><span class="val">{{ p.blood_group or "—" }}</span></div>
+        <div class="info-row"><span class="label">Contact number</span><span class="sep">:</span><span class="val">{{ p.contact or "—" }}</span></div>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty">
+      <h3>No patients yet</h3>
+      <p>Patient details you enter during a new analysis will appear here.</p>
+      <a href="/analysis/new" class="btn">Start new analysis</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

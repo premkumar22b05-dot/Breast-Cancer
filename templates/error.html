@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Error — BreastCancerAI{% endblock %}
+{% block content %}
+<div class="container error-page">
+  <div class="error-code">{{ code }}</div>
+  <h1>{{ message }}</h1>
+  <a href="{{ url_for('home') }}" class="btn">Return home</a>
+</div>
+{% endblock %}

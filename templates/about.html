@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}About — BreastCancerAI{% endblock %}
+{% block content %}
+<div class="container-narrow">
+  <h1>About BreastCancerAI</h1>
+  <p>BreastCancerAI is a research prototype for AI-assisted classification of breast histopathology images. It combines an EfficientNet-B3 backbone with CBAM attention, ASPP multi-scale context, and a Vision Transformer classification head to predict whether a tissue sample is <strong>Benign</strong> or <strong>Malignant</strong>.</p>
+
+  <h2>Explainability</h2>
+  <p>Alongside every prediction, the system generates a Grad-CAM overlay highlighting the image regions that contributed most strongly to the model's output. This is intended to make the model's reasoning visible, not to serve as a clinical finding on its own.</p>
+
+  <h2>Workflow</h2>
+  <p>Users register, log in, enter patient/case details, upload a histopathology image, and receive a prediction with confidence scores, an explainability visualization, and a downloadable report. All analyses are stored per-user for later review.</p>
+
+  <div class="disclaimer-box">
+    This system is intended for research and decision-support purposes only. It is not a certified diagnostic device and does not replace evaluation by a qualified pathologist or oncologist.
+  </div>
+</div>
+{% endblock %}

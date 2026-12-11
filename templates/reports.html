@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports – BreastCancerAI</title>
+  <style>
+    :root{--navy:#0B3D66;--light:#EAF2F8;--red:#B00020;--green:#1B5E20;--line:#dfe5ec;--muted:#5d6b7a}
+    *{box-sizing:border-box}
+    body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f5f7fa;color:#1f2933}
+    nav{background:var(--navy);padding:0 20px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+    nav .brand{color:#fff;font-weight:700;margin-right:20px;padding:14px 0}
+    nav a{color:#cfe1f1;text-decoration:none;padding:14px 12px;font-size:.95rem}
+    nav a:hover,nav a.active{color:#fff;background:rgba(255,255,255,.12)}
+    nav .spacer{flex:1}
+    main{max-width:1000px;margin:0 auto;padding:28px 20px 60px}
+    h1{margin:0 0 4px;color:var(--navy)}
+    h2{margin:36px 0 12px;color:var(--navy);font-size:1.25rem}
+    .sub{color:var(--muted);margin:0 0 20px}
+    .flash{background:#fff4e5;border-left:4px solid #f59e0b;padding:10px 14px;border-radius:6px;margin-bottom:14px}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+    .stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center}
+    .stat b{display:block;font-size:1.5rem;color:var(--navy)}
+    .stat span{font-size:.85rem;color:var(--muted)}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+    .scroll{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:.95rem}
+    th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+    th{background:var(--light);color:var(--navy)}
+    tr:last-child td{border-bottom:0}
+    .badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:600;color:#fff}
+    .badge.malignant{background:var(--red)}
+    .badge.benign{background:var(--green)}
+    .btn{display:inline-block;padding:6px 12px;border-radius:6px;text-decoration:none;font-size:.85rem;font-weight:600;border:1px solid var(--navy);color:var(--navy);margin-right:4px}
+    .btn.primary{background:var(--navy);color:#fff}
+    .btn:hover{opacity:.85}
+    .empty{padding:36px 20px;text-align:center;color:var(--muted)}
+    pre{margin:0;padding:14px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow-x:auto;font:.85rem/1.5 ui-monospace,Menlo,Consolas,monospace}
+    .note{font-size:.85rem;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">BreastCancerAI</span>
+  <a href="{{ url_for('dashboard') }}" class="{{ 'active' if active == 'dashboard' }}">Dashboard</a>
+  <a href="{{ url_for('new_analysis') }}" class="{{ 'active' if active == 'new_analysis' }}">New Analysis</a>
+  <a href="{{ url_for('history') }}" class="{{ 'active' if active == 'history' }}">History</a>
+  <a href="{{ url_for('reports_page') }}" class="{{ 'active' if active == 'reports' }}">Reports</a>
+  <a href="{{ url_for('profile') }}" class="{{ 'active' if active == 'profile' }}">Profile</a>
+  <span class="spacer"></span>
+  <a href="{{ url_for('logout') }}">Logout</a>
+</nav>
+
+<main>
+  <h1>Reports</h1>
+  <p class="sub">Download the PDF report for any completed analysis.</p>
+
+  {% with messages = get_flashed_messages() %}
+    {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+  {% endwith %}
+
+  {# ---------- Summary ---------- #}
+  {% set total = predictions|length %}
+  {% set malignant = predictions|selectattr('predicted_class', 'equalto', 'Malignant')|list|length %}
+  {% set benign = predictions|selectattr('predicted_class', 'equalto', 'Benign')|list|length %}
+  <div class="stats">
+    <div class="stat"><b>{{ total }}</b><span>Reports available</span></div>
+    <div class="stat"><b>{{ malignant }}</b><span>Malignant</span></div>
+    <div class="stat"><b>{{ benign }}</b><span>Benign</span></div>
+  </div>
+
+  {# ---------- Report list ---------- #}
+  <h2>Patient reports</h2>
+  <div class="panel">
+    {% if predictions %}
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Report ID</th>
+            <th>Patient</th>
+            <th>Date</th>
+            <th>Result</th>
+            <th>Confidence</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in predictions %}
+          <tr>
+            <td>{{ p.report_id or ('#' ~ p.id) }}</td>
+            <td>{{ p.patient.name if p.patient else '—' }}
+                {% if p.patient and p.patient.patient_id %}<small style="color:var(--muted)">({{ p.patient.patient_id }})</small>{% endif %}</td>
+            <td>{{ p.analysis_date.strftime('%d %b %Y, %H:%M') if p.analysis_date else '—' }}</td>
+            <td><span class="badge {{ (p.predicted_class or '')|lower }}">{{ p.predicted_class or '—' }}</span></td>
+            <td>{{ '%.1f'|format(p.confidence) ~ '%' if p.confidence is not none else '—' }}</td>
+            <td>
+              <a class="btn primary" href="{{ url_for('download_report', prediction_id=p.id) }}">⬇ Download PDF</a>
+              <a class="btn" href="{{ url_for('view_analysis', prediction_id=p.id) }}">View</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty">
+      No reports yet. <a href="{{ url_for('new_analysis') }}">Run a new analysis</a> to generate one.
+    </div>
+    {% endif %}
+  </div>
+
+  {# ---------- Model performance (from reports/figures/metrics.json) ---------- #}
+  <h2>Model performance</h2>
+  {% if metrics %}
+    <div class="stats">
+      {% for key, label in [('accuracy','Accuracy'),('precision','Precision'),('sensitivity','Sensitivity'),
+                            ('specificity','Specificity'),('f1_score','F1 Score'),('auc','AUC')] %}
+        {% if metrics.get(key) is not none %}
+        <div class="stat"><b>{{ '%.2f'|format(metrics[key] * 100) }}%</b><span>{{ label }}</span></div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    {% if metrics.get('confusion_matrix') %}
+    <h2>Confusion matrix</h2>
+    <div class="panel">
+      <table>
+        <thead><tr><th></th><th>Predicted Benign</th><th>Predicted Malignant</th></tr></thead>
+        <tbody>
+          {% for row in metrics['confusion_matrix'] %}
+          <tr>
+            <th>Actual {{ 'Benign' if loop.index0 == 0 else 'Malignant' }}</th>
+            {% for cell in row %}<td>{{ cell }}</td>{% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    {% if metrics.get('classification_report') %}
+    <h2>Classification report</h2>
+    <pre>{{ metrics['classification_report'] }}</pre>
+    {% endif %}
+  {% else %}
+    <div class="panel"><div class="empty">
+      No evaluation metrics found yet. Run <code>python evaluation.py --data-dir dataset --checkpoint saved_models/full_best.pt</code>
+      to generate <code>reports/figures/metrics.json</code>.
+    </div></div>
+  {% endif %}
+
+  <p class="note">
+    ⚠ This is a research prototype and not a certified diagnostic device. Results must be reviewed by a qualified
+    pathologist and must not be used alone for clinical decisions.
+  </p>
+</main>
+
+</body>
+</html>
